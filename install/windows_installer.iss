@@ -33,7 +33,7 @@ DisableProgramGroupPage=yes
 ;PrivilegesRequired=lowest
 OutputDir=C:\Users\Yash\StudioProjects\Serial_scope\install
 OutputBaseFilename=Serial_Scope_setup
-SetupIconFile=..\windows\runner\resources\app_icon.ico
+SetupIconFile=..\assets\icon.ico
 SolidCompression=yes
 WizardStyle=modern
 
@@ -51,12 +51,13 @@ Source: "C:\Users\Yash\StudioProjects\Serial_scope\build\windows\x64\runner\Rele
 Source: "C:\Users\Yash\StudioProjects\Serial_scope\build\windows\x64\runner\Release\permission_handler_windows_plugin.dll"; DestDir: "{app}"; Flags: ignoreversion
 Source: "C:\Users\Yash\StudioProjects\Serial_scope\build\windows\x64\runner\Release\data\*"; DestDir: "{app}\\data"; Flags: ignoreversion recursesubdirs createallsubdirs
 Source: "C:\Users\Yash\StudioProjects\Serial_scope\install\supporting files\vc_redist.x64.exe"; DestDir: "{tmp}"; Flags: deleteafterinstall
+Source: "C:\Users\Yash\StudioProjects\Serial_scope\assets\icon.ico"; DestDir: "{app}"; Flags: ignoreversion
 
 ; NOTE: Don't use "Flags: ignoreversion" on any shared system files
 
 [Icons]
-Name: "{autoprograms}\{#MyAppName}"; Filename: "{app}\{#MyAppExeName}"
-Name: "{autodesktop}\{#MyAppName}"; Filename: "{app}\{#MyAppExeName}"; Tasks: desktopicon
+Name: "{autoprograms}\{#MyAppName}"; Filename: "{app}\{#MyAppExeName}"; IconFilename: "{app}\icon.ico"
+Name: "{autodesktop}\{#MyAppName}"; Filename: "{app}\{#MyAppExeName}"; Tasks: desktopicon; IconFilename: "{app}\icon.ico"
 
 [Run]
 Filename: "{tmp}\vc_redist.x64.exe"; Parameters: "/quiet /norestart"; Check: NeedsVC

@@ -35,38 +35,49 @@ class CsvLogger {
   /// Saves the collected data to a CSV file.
   /// Returns a string message indicating the result (success or error).
   Future<String> saveCsvFile() async {
-    // 1. Request Permission
-    if (Platform.isAndroid || Platform.isIOS) {
-      var status = await Permission.storage.request();
-      if (status.isDenied) {
-        return 'Storage permission denied.';
-      }
-    }
-
     try {
-      // 2. Get Directory
-      Directory? directory;
+      // 1. Get Directory
+      //
+      // On Android we write to a visible "serial_scope" folder at the
+      // root of Internal Storage rather than the app's hidden sandbox
+      // folder, so files show up in any file manager. That requires the
+      // "All files access" special permission (MANAGE_EXTERNAL_STORAGE) —
+      // the regular WRITE_EXTERNAL_STORAGE permission is capped by
+      // maxSdkVersion in the manifest and can't be granted on Android 13+.
+      Directory directory;
       if (Platform.isAndroid) {
-        directory = await getExternalStorageDirectory();
+        if (!await Permission.manageExternalStorage.isGranted) {
+          final status = await Permission.manageExternalStorage.request();
+          if (!status.isGranted) {
+            return 'Enable "All files access" for Serial Scope in '
+                'Settings > Apps, then try Save again.';
+          }
+        }
+        directory = Directory('/storage/emulated/0/serial_scope');
+        if (!await directory.exists()) {
+          await directory.create(recursive: true);
+        }
       } else {
-        // iOS, Linux, macOS, Windows
-        directory = await getApplicationDocumentsDirectory();
+        // iOS, Linux, macOS, Windows: use a dedicated "serial_scope"
+        // subfolder under Documents instead of dropping files loose at
+        // the Documents root.
+        final docs = await getApplicationDocumentsDirectory();
+        directory = Directory('${docs.path}/serial_scope');
+        if (!await directory.exists()) {
+          await directory.create(recursive: true);
+        }
       }
 
-      if (directory == null) {
-        return 'Could not find a directory to save the file.';
-      }
-
-      // 3. Create File
+      // 2. Create File
       final String fileName =
           'SerialData_${DateFormat('yyyyMMdd_HHmmss').format(DateTime.now())}.csv';
       final String filePath = '${directory.path}/$fileName';
       final File file = File(filePath);
 
-      // 4. Convert Data to CSV
+      // 3. Convert Data to CSV
       String csvString = const ListToCsvConverter().convert(_csvData);
 
-      // 5. Write to File
+      // 4. Write to File
       await file.writeAsString(csvString);
 
       debugPrint('Data saved successfully to $filePath');

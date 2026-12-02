@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:serial_scope/screens/home_screen.dart';
+import 'package:serial_scope/screens/splash_screen.dart';
 
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
@@ -30,7 +30,7 @@ class _MyAppState extends State<MyApp> {
       themeMode: _themeMode,
       theme: _buildTheme(Brightness.light, seedColor),
       darkTheme: _buildTheme(Brightness.dark, seedColor),
-      home: HomeScreen(
+      home: SplashScreen(
         themeMode: _themeMode,
         onThemeModeChanged: _setThemeMode,
       ),

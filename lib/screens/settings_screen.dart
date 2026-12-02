@@ -1,3 +1,5 @@
+import 'dart:io' show Platform;
+
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 
@@ -70,7 +72,11 @@ class SettingsScreen extends StatelessWidget {
                 ListTile(
                   leading: Icon(Icons.save_alt, color: colorScheme.primary),
                   title: const Text('CSV Save Path'),
-                  subtitle: const Text('Internal storage/Documents/SerialScope'),
+                  subtitle: Text(
+                    Platform.isAndroid
+                        ? 'Internal storage/serial_scope'
+                        : 'Documents/serial_scope',
+                  ),
                 ),
               ],
             ),
@@ -79,10 +85,20 @@ class SettingsScreen extends StatelessWidget {
           _SectionLabel('About'),
           Card(
             clipBehavior: Clip.antiAlias,
-            child: ListTile(
-              leading: SvgPicture.asset('assets/icon.svg', width: 32, height: 32),
-              title: const Text('Serial Scope'),
-              subtitle: const Text('Version 1.0.0'),
+            child: Column(
+              children: [
+                ListTile(
+                  leading: SvgPicture.asset('assets/icon.svg', width: 32, height: 32),
+                  title: const Text('Serial Scope'),
+                  subtitle: const Text('Version 1.0.0'),
+                ),
+                const Divider(height: 1),
+                ListTile(
+                  leading: Icon(Icons.person_outline, color: colorScheme.primary),
+                  title: const Text('Developed by'),
+                  subtitle: const Text('Yash Borade'),
+                ),
+              ],
             ),
           ),
         ],

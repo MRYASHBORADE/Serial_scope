@@ -174,9 +174,22 @@ class SerialService with ChangeNotifier {
         ..baudRate = selectedBaudRate
         ..bits = 8
         ..stopBits = 1
-        ..parity = 0;
+        ..parity = 0
+        ..setFlowControl(SerialPortFlowControl.none)
+        // Explicitly assert DTR/RTS. Without this, libserialport leaves
+        // these pins untouched on open (there is no OS default), so a
+        // board that has never had a terminal attached since power-up
+        // never sees the "terminal present" signal and stays silent
+        // until something else (e.g. the Arduino Serial Monitor) opens
+        // the port first and asserts DTR for us.
+        ..dtr = SerialPortDtr.on
+        ..rts = SerialPortRts.on;
 
       _serialPort!.config = config;
+
+      // Give the board a moment to finish its DTR-triggered reset/boot
+      // before we start reading, so we don't race the bootloader.
+      await Future.delayed(const Duration(milliseconds: 300));
 
       _isConnected = true;
       notifyListeners();
@@ -341,6 +354,7 @@ class SerialService with ChangeNotifier {
       final parts = trimmed.split(',');
       final Map<String, double> fields = {};
       for (int i = 0; i < parts.length; i++) {
+        if (i == 1) continue; // ch1 is a running counter/timestamp, not sensor data
         final double? value = double.tryParse(parts[i].trim());
         if (value != null) fields['ch$i'] = value;
       }
